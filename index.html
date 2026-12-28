@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RMY GmbH — Himalayan Salt Online Shop</title>
+  <style>
+    :root {
+      --primary: #d96b43;
+      --primary-dark: #b8522d;
+      --bg: #fffaf7;
+      --card: #ffffff;
+      --text: #2b211e;
+      --muted: #6e5d56;
+      --border: #eedfd8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* Header */
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-size: 1.35rem; font-weight: 800; color: var(--primary-dark); letter-spacing: 0.5px; }
+    .logo span { color: var(--text); font-weight: 600; font-size: 0.9rem; display: block; }
+    .cart-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .cart-btn:hover { background: var(--primary-dark); }
+    .badge {
+      background: #fff;
+      color: var(--primary-dark);
+      border-radius: 50%;
+      padding: 2px 7px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 52px 20px 36px;
+      background: linear-gradient(135deg, #ffe8dc 0%, #fffaf7 100%);
+    }
+    .hero h1 { font-size: 2.2rem; margin-bottom: 10px; color: #3d2219; }
+    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 24px; font-size: 1.05rem; }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 20px;
+    }
+    .filter-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Grid */
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .thumb {
+      height: 155px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.4rem;
+      background: linear-gradient(135deg, #fde2d4, #f9d1bd);
+    }
+    .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .cat { font-size: 0.75rem; text-transform: uppercase; color: var(--primary-dark); font-weight: 700; letter-spacing: 0.5px; }
+    .title { font-size: 1.08rem; font-weight: 700; margin: 4px 0 6px; }
+    .desc { font-size: 0.88rem; color: var(--muted); flex: 1; margin-bottom: 14px; }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; }
+    .price { font-size: 1.15rem; font-weight: 800; color: #3d2219; }
+    .add-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .add-btn:hover { background: var(--primary-dark); }
+
+    /* Cart Drawer */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      display: none; justify-content: flex-end; z-index: 200;
+    }
+    .overlay.open { display: flex; }
+    .drawer {
+      background: #fff;
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+    .cart-items { flex: 1; overflow-y: auto; }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #f4ebe6;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+      background: #fff; cursor: pointer; font-weight: 700;
+    }
+    .drawer-foot { border-top: 1px solid var(--border); padding-top: 14px; }
+    .total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; }
+    .checkout-btn {
+      width: 100%; background: #2c7a4b; color: #fff; border: none;
+      padding: 12px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .checkout-btn:hover { background: #23613b; }
+
+    footer { text-align: center; padding: 28px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--border); margin-top: 40px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      RMY GmbH
+      <span>Premium Himalayan Salt Shop</span>
+    </div>
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Cart <span class="badge" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <section class="hero">
+    <h1>Pure Himalayan Salt Products</h1>
+    <p>Direct wholesale & retail quality from RMY GmbH — Salt Lamps, Tiles, Candle Holders, Fine Salt & Granulate Salt.</p>
+  </section>
+
+  <div class="filters" id="filters"></div>
+
+  <main class="container">
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div class="overlay" id="cartOverlay">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2>Your Cart</h2>
+        <button class="close-btn" onclick="toggleCart()">×</button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <p style="color: var(--muted);">Your cart is empty.</p>
+      </div>
+      <div class="drawer-foot">
+        <div class="total-row">
+          <span>Total:</span>
+          <span id="cartTotal">€0.00</span>
+        </div>
+        <button class="checkout-btn" onclick="checkout()">Place Order / Request Quote</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 RMY GmbH — www.rmygmbh.de | All Rights Reserved
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, name: "Natural Salt Lamp (2–3 kg)", category: "Salt Lamps", price: 18.50, icon: "🪔", desc: "Hand-carved pink Himalayan salt lamp with wooden base & cord." },
+      { id: 2, name: "Fire Bowl Salt Lamp", category: "Salt Lamps", price: 29.00, icon: "🔥", desc: "Decorative bowl filled with glowing raw Himalayan salt chunks." },
+      { id: 3, name: "Himalayan Salt Tile (20×10×2.5 cm)", category: "Salt Tiles", price: 4.50, icon: "🧱", desc: "Premium pink salt brick for salt rooms, spas, and wall panels." },
+      { id: 4, name: "Salt Tile Box (10 Pieces)", category: "Salt Tiles", price: 42.00, icon: "📦", desc: "Pack of 10 polished Himalayan salt bricks for construction." },
+      { id: 5, name: "Natural Salt Candle Holder", category: "Salt Candle Holders", price: 7.50, icon: "🕯️", desc: "Warm amber glow tea-light holder carved from pure rock salt." },
+      { id: 6, name: "Heart Shape Candle Holder", category: "Salt Candle Holders", price: 9.90, icon: "💖", desc: "Gift-ready heart-shaped Himalayan salt candle holder." },
+      { id: 7, name: "Fine Edible Salt (1 kg)", category: "Fine Salt", price: 3.90, icon: "🧂", desc: "Pure, mineral-rich finely ground pink Himalayan cooking salt." },
+      { id: 8, name: "Fine Salt Bulk Bag (25 kg)", category: "Fine Salt", price: 49.00, icon: "🛍️", desc: "Wholesale 25 kg sack of food-grade fine pink salt." },
+      { id: 9, name: "Granulate Salt (2–5 mm, 1 kg)", category: "Granulate Salt", price: 4.20, icon: "✨", desc: "Ideal coarse granulate salt for grinders, bath salts, and cooking." },
+      { id: 10, name: "Granulate Salt Bulk (25 kg)", category: "Granulate Salt", price: 52.00, icon: "⚖️", desc: "Wholesale coarse Himalayan salt granules (2–5 mm)." }
+    ];
+
+    const categories = ["All", "Salt Lamps", "Salt Tiles", "Salt Candle Holders", "Fine Salt", "Granulate Salt"];
+    let activeCategory = "All";
+    let cart = [];
+
+    function renderFilters() {
+      const el = document.getElementById("filters");
+      el.innerHTML = categories.map(cat => `
+        <button class="filter-btn ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${cat}')">${cat}</button>
+      `).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const list = activeCategory === "All" ? products : products.filter(p => p.category === activeCategory);
+      grid.innerHTML = list.map(p => `
+        <div class="card">
+          <div class="thumb">${p.icon}</div>
+          <div class="card-body">
+            <div class="cat">${p.category}</div>
+            <div class="title">${p.name}</div>
+            <div class="desc">${p.desc}</div>
+            <div class="card-foot">
+              <div class="price">€${p.price.toFixed(2)}</div>
+              <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const item = cart.find(i => i.id === id);
+      if (item) {
+        item.qty++;
+      } else {
+        const product = products.find(p => p.id === id);
+        cart.push({ ...product, qty: 1 });
+      }
+      updateCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCart();
+    }
+
+    function updateCart() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = `€${total.toFixed(2)}`;
+
+      const itemsEl = document.getElementById("cartItems");
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<p style="color: var(--muted);">Your cart is empty.</p>`;
+        return;
+      }
+      itemsEl.innerHTML = cart.map(i => `
+        <div class="cart-item">
+          <div>
+            <strong>${i.name}</strong><br/>
+            <small style="color:var(--muted);">€${i.price.toFixed(2)} each</small>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(${i.id}, -1)">-</button>
+            <span>${i.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleCart() {
+      document.getElementById("cartOverlay").classList.toggle("open");
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      const summary = cart.map(i => `${i.qty}x ${i.name}`).join("\n");
+      alert("Thank you for your order at RMY GmbH!\n\nItems:\n" + summary + "\n\nTotal: " + document.getElementById("cartTotal").textContent);
+      cart = [];
+      updateCart();
+      toggleCart();
+    }
+
+    renderFilters();
+    renderProducts();
+  </script>
+</body>
+</html>
